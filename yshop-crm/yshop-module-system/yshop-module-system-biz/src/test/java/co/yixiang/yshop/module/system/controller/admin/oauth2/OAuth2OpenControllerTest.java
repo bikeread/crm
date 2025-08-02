@@ -1,5 +1,33 @@
 package co.yixiang.yshop.module.system.controller.admin.oauth2;
 
+import static co.yixiang.yshop.framework.common.util.collection.SetUtils.asSet;
+import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertPojoEquals;
+import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertServiceException;
+import static co.yixiang.yshop.framework.test.core.util.RandomUtils.randomPojo;
+import static co.yixiang.yshop.framework.test.core.util.RandomUtils.randomString;
+import static java.util.Arrays.asList;
+import static org.hamcrest.CoreMatchers.anyOf;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+import org.assertj.core.util.Lists;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.map.MapUtil;
@@ -21,32 +49,7 @@ import co.yixiang.yshop.module.system.service.oauth2.OAuth2ApproveService;
 import co.yixiang.yshop.module.system.service.oauth2.OAuth2ClientService;
 import co.yixiang.yshop.module.system.service.oauth2.OAuth2GrantService;
 import co.yixiang.yshop.module.system.service.oauth2.OAuth2TokenService;
-import org.assertj.core.util.Lists;
-import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-
-import static co.yixiang.yshop.framework.common.util.collection.SetUtils.asSet;
-import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertPojoEquals;
-import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertServiceException;
-import static co.yixiang.yshop.framework.test.core.util.RandomUtils.randomPojo;
-import static co.yixiang.yshop.framework.test.core.util.RandomUtils.randomString;
-import static java.util.Arrays.asList;
-import static org.hamcrest.CoreMatchers.anyOf;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * {@link OAuth2OpenController} 的单元测试
@@ -251,7 +254,7 @@ public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
         String responseType = "token";
         String clientId = randomString();
         String scope = "{\"read\": true, \"write\": false}";
-        String redirectUri = "https://www.yixiang.co";
+        String redirectUri = "https://crm.llszone.com";
         String state = "test";
         // mock 方法
         OAuth2ClientDO client = randomPojo(OAuth2ClientDO.class);
@@ -263,7 +266,7 @@ public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
                 scope, redirectUri, false, state);
         // 断言
         assertEquals(0, result.getCode());
-        assertEquals("https://www.yixiang.co#error=access_denied&error_description=User%20denied%20access&state=test", result.getData());
+        assertEquals("https://crm.llszone.com#error=access_denied&error_description=User%20denied%20access&state=test", result.getData());
     }
 
     @Test // autoApprove = true，通过 + token
@@ -272,7 +275,7 @@ public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
         String responseType = "token";
         String clientId = randomString();
         String scope = "{\"read\": true, \"write\": false}";
-        String redirectUri = "https://www.yixiang.co";
+        String redirectUri = "https://crm.llszone.com";
         String state = "test";
         // mock 方法（client)
         OAuth2ClientDO client = randomPojo(OAuth2ClientDO.class).setClientId(clientId).setAdditionalInformation(null);
@@ -293,8 +296,8 @@ public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
         // 断言
         assertEquals(0, result.getCode());
         assertThat(result.getData(), anyOf( // 29 和 30 都有一定概率，主要是时间计算
-                is("https://www.yixiang.co#access_token=test_access_token&token_type=bearer&state=test&expires_in=29&scope=read"),
-                is("https://www.yixiang.co#access_token=test_access_token&token_type=bearer&state=test&expires_in=30&scope=read")
+                is("https://crm.llszone.com#access_token=test_access_token&token_type=bearer&state=test&expires_in=29&scope=read"),
+                is("https://crm.llszone.com#access_token=test_access_token&token_type=bearer&state=test&expires_in=30&scope=read")
         ));
     }
 
@@ -304,7 +307,7 @@ public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
         String responseType = "code";
         String clientId = randomString();
         String scope = "{\"read\": true, \"write\": false}";
-        String redirectUri = "https://www.yixiang.co";
+        String redirectUri = "https://crm.llszone.com";
         String state = "test";
         // mock 方法（client)
         OAuth2ClientDO client = randomPojo(OAuth2ClientDO.class).setClientId(clientId).setAdditionalInformation(null);
@@ -324,7 +327,7 @@ public class OAuth2OpenControllerTest extends BaseMockitoUnitTest {
                 scope, redirectUri, false, state);
         // 断言
         assertEquals(0, result.getCode());
-        assertEquals("https://www.yixiang.co?code=test_code&state=test", result.getData());
+        assertEquals("https://crm.llszone.com?code=test_code&state=test", result.getData());
     }
 
     private HttpServletRequest mockRequest(String clientId, String secret) {

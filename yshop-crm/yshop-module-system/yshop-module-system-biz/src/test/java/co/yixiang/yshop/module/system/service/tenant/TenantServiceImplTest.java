@@ -1,5 +1,44 @@
 package co.yixiang.yshop.module.system.service.tenant;
 
+import static co.yixiang.yshop.framework.common.util.collection.SetUtils.asSet;
+import static co.yixiang.yshop.framework.common.util.date.LocalDateTimeUtils.buildBetweenTime;
+import static co.yixiang.yshop.framework.common.util.date.LocalDateTimeUtils.buildTime;
+import static co.yixiang.yshop.framework.common.util.object.ObjectUtils.cloneIgnoreId;
+import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertPojoEquals;
+import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertServiceException;
+import static co.yixiang.yshop.framework.test.core.util.RandomUtils.randomCommonStatus;
+import static co.yixiang.yshop.framework.test.core.util.RandomUtils.randomLongId;
+import static co.yixiang.yshop.framework.test.core.util.RandomUtils.randomPojo;
+import static co.yixiang.yshop.framework.test.core.util.RandomUtils.randomString;
+import static co.yixiang.yshop.module.system.dal.dataobject.tenant.TenantDO.PACKAGE_ID_SYSTEM;
+import static co.yixiang.yshop.module.system.enums.ErrorCodeConstants.TENANT_CAN_NOT_UPDATE_SYSTEM;
+import static co.yixiang.yshop.module.system.enums.ErrorCodeConstants.TENANT_DISABLE;
+import static co.yixiang.yshop.module.system.enums.ErrorCodeConstants.TENANT_EXPIRE;
+import static co.yixiang.yshop.module.system.enums.ErrorCodeConstants.TENANT_NOT_EXISTS;
+import static java.util.Arrays.asList;
+import static java.util.Collections.singleton;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.same;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+
 import co.yixiang.yshop.framework.common.enums.CommonStatusEnum;
 import co.yixiang.yshop.framework.common.pojo.PageResult;
 import co.yixiang.yshop.framework.tenant.config.TenantProperties;
@@ -20,31 +59,7 @@ import co.yixiang.yshop.module.system.service.permission.RoleService;
 import co.yixiang.yshop.module.system.service.tenant.handler.TenantInfoHandler;
 import co.yixiang.yshop.module.system.service.tenant.handler.TenantMenuHandler;
 import co.yixiang.yshop.module.system.service.user.AdminUserService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
-
 import jakarta.annotation.Resource;
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
-import static co.yixiang.yshop.framework.common.util.collection.SetUtils.asSet;
-import static co.yixiang.yshop.framework.common.util.date.LocalDateTimeUtils.buildBetweenTime;
-import static co.yixiang.yshop.framework.common.util.date.LocalDateTimeUtils.buildTime;
-import static co.yixiang.yshop.framework.common.util.object.ObjectUtils.cloneIgnoreId;
-import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertPojoEquals;
-import static co.yixiang.yshop.framework.test.core.util.AssertUtils.assertServiceException;
-import static co.yixiang.yshop.framework.test.core.util.RandomUtils.*;
-import static co.yixiang.yshop.module.system.dal.dataobject.tenant.TenantDO.PACKAGE_ID_SYSTEM;
-import static co.yixiang.yshop.module.system.enums.ErrorCodeConstants.*;
-import static java.util.Arrays.asList;
-import static java.util.Collections.singleton;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 /**
  * {@link TenantServiceImpl} 的单元测试类
@@ -155,7 +170,7 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
             o.setContactMobile("15601691300");
             o.setPackageId(100L);
             o.setStatus(randomCommonStatus());
-            o.setWebsite("https://www.yixiang.co");
+            o.setWebsite("https://crm.llszone.com");
             o.setUsername("yshop");
             o.setPassword("yuanma");
         }).setId(null); // 设置为 null，方便后面校验
@@ -334,11 +349,11 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testGetTenantByWebsite() {
         // mock 数据
-        TenantDO dbTenant = randomPojo(TenantDO.class, o -> o.setWebsite("https://www.yixiang.co"));
+        TenantDO dbTenant = randomPojo(TenantDO.class, o -> o.setWebsite("https://crm.llszone.com"));
         tenantMapper.insert(dbTenant);// @Sql: 先插入出一条存在的数据
 
         // 调用
-        TenantDO result = tenantService.getTenantByWebsite("https://www.yixiang.co");
+        TenantDO result = tenantService.getTenantByWebsite("https://crm.llszone.com");
         // 校验存在
         assertPojoEquals(result, dbTenant);
     }

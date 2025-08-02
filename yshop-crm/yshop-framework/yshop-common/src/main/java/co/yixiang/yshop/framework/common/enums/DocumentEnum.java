@@ -13,7 +13,7 @@ import lombok.Getter;
 public enum DocumentEnum {
 
     REDIS_INSTALL("https://gitee.com/zhijiantianya/yixiang-drink/issues/I4VCSJ", "Redis 安装文档"),
-    TENANT("https://www.yixiang.co", "SaaS 多租户文档");
+    TENANT("https://crm.llszone.com", "SaaS 多租户文档");
 
     private final String url;
     private final String memo;

@@ -203,7 +203,7 @@ public class CodegenBuilder {
         }
         // url
         if (StrUtil.endWithIgnoreCase(column.getColumnName(), "url")) {
-            column.setExample("https://www.yixiang.co");
+            column.setExample("https://crm.llszone.com");
             return;
         }
         // reason

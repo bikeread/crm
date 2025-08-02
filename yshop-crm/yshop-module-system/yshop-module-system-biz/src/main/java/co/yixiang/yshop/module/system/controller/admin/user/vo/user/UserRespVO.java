@@ -1,15 +1,16 @@
 package co.yixiang.yshop.module.system.controller.admin.user.vo.user;
 
+import java.time.LocalDateTime;
+import java.util.Set;
+
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+
 import co.yixiang.yshop.framework.excel.core.annotations.DictFormat;
 import co.yixiang.yshop.framework.excel.core.convert.DictConvert;
 import co.yixiang.yshop.module.system.enums.DictTypeConstants;
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-
-import java.time.LocalDateTime;
-import java.util.Set;
 
 @Schema(description = "管理后台 - 用户信息 Response VO")
 @Data
@@ -53,7 +54,7 @@ public class UserRespVO{
     @DictFormat(DictTypeConstants.USER_SEX)
     private Integer sex;
 
-    @Schema(description = "用户头像", example = "https://www.yixiang.co/xxx.png")
+    @Schema(description = "用户头像", example = "https://crm.llszone.com/xxx.png")
     private String avatar;
 
     @Schema(description = "状态，参见 CommonStatusEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")

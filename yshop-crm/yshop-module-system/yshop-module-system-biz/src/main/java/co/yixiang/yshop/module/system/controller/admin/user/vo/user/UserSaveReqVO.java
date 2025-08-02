@@ -1,18 +1,24 @@
 package co.yixiang.yshop.module.system.controller.admin.user.vo.user;
 
+import java.util.Set;
+
+import org.hibernate.validator.constraints.Length;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mzt.logapi.starter.annotation.DiffLogField;
+
 import cn.hutool.core.util.ObjectUtil;
 import co.yixiang.yshop.framework.common.validation.Mobile;
 import co.yixiang.yshop.module.system.framework.operatelog.core.DeptParseFunction;
 import co.yixiang.yshop.module.system.framework.operatelog.core.PostParseFunction;
 import co.yixiang.yshop.module.system.framework.operatelog.core.SexParseFunction;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.mzt.logapi.starter.annotation.DiffLogField;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
-import org.hibernate.validator.constraints.Length;
-
-import java.util.Set;
 
 @Schema(description = "管理后台 - 用户创建/修改 Request VO")
 @Data
@@ -60,7 +66,7 @@ public class UserSaveReqVO {
     @DiffLogField(name = "用户性别", function = SexParseFunction.NAME)
     private Integer sex;
 
-    @Schema(description = "用户头像", example = "https://www.yixiang.co/xxx.png")
+    @Schema(description = "用户头像", example = "https://crm.llszone.com/xxx.png")
     @DiffLogField(name = "用户头像")
     private String avatar;
 

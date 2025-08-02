@@ -104,7 +104,7 @@ public class RandomUtils {
     }
 
     public static String randomURL() {
-        return "https://www.yixiang.co/" + randomString();
+        return "https://crm.llszone.com/" + randomString();
     }
 
     @SafeVarargs

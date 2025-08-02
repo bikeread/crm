@@ -48,7 +48,7 @@ public class TenantController {
     @GetMapping("/get-by-website")
     @PermitAll
     @Operation(summary = "使用域名，获得租户信息", description = "登录界面，根据用户的域名，获得租户信息")
-    @Parameter(name = "website", description = "域名", required = true, example = "www.yixiang.co")
+    @Parameter(name = "website", description = "域名", required = true, example = "crm.llszone.com")
     public CommonResult<TenantSimpleRespVO> getTenantByWebsite(@RequestParam("website") String website) {
         TenantDO tenant = tenantService.getTenantByWebsite(website);
         return success(BeanUtils.toBean(tenant, TenantSimpleRespVO.class));

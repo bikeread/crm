@@ -1,0 +1,120 @@
+# CRM系统本地测试配置
+# 专用于本地CRM开发和调试，避免启动所有服务
+
+services:
+  # MySQL数据库
+  mysql:
+    image: mysql:5.7
+    container_name: crm-mysql-local
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql_pass_w0rd
+    ports:
+      - "3306:3306"
+    volumes:
+      - crm-mysql-data:/var/lib/mysql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    networks:
+      - crm-network
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pmysql_pass_w0rd"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Redis缓存
+  redis:
+    image: redis:6-alpine
+    container_name: crm-redis-local
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - crm-redis-data:/data
+    networks:
+      - crm-network
+    command: redis-server --requirepass Redis_Prod_Pass_2025
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "Redis_Prod_Pass_2025", "ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 5
+
+  # CRM后端服务
+  crm-backend:
+    build: 
+      context: ./yshop-crm/yshop-server
+      dockerfile: Dockerfile
+    image: bikeread2008/crm-backend:1.0.0-local
+    container_name: crm-backend-local
+    restart: always
+    ports:
+      - "48081:48081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - TZ=Asia/Shanghai
+      - JAVA_OPTS=-Xms256m -Xmx512m -XX:+UseG1GC -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -Dlogging.level.root=DEBUG -Dlogging.level.org.springframework=DEBUG -Dspring.jpa.show-sql=true
+      # 数据库配置环境变量
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL=jdbc:mysql://mysql:3306/yshop_crm?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME=crm_user
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD=CRM_Prod_Pass_2025
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_SLAVE_URL=jdbc:mysql://mysql:3306/yshop_crm?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_SLAVE_USERNAME=crm_user  
+      - SPRING_DATASOURCE_DYNAMIC_DATASOURCE_SLAVE_PASSWORD=CRM_Prod_Pass_2025
+      # Redis配置环境变量
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_DATABASE=3
+      - SPRING_DATA_REDIS_PASSWORD=Redis_Prod_Pass_2025
+    volumes:
+      - crm-backend-logs:/app/logs
+      - crm-backend-files:/app/files
+    networks:
+      - crm-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:48081/actuator/health"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 120s
+
+  # CRM前端服务
+  crm-frontend:
+    build:
+      context: ./yshop-crm-vue
+      dockerfile: Dockerfile
+    image: bikeread2008/crm-frontend:1.0.1
+    container_name: crm-frontend-local
+    restart: always
+    ports:
+      - "8081:80"
+    networks:
+      - crm-network
+    depends_on:
+      - crm-backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  crm-mysql-data:
+    driver: local
+  crm-redis-data:
+    driver: local
+  crm-backend-logs:
+    driver: local
+  crm-backend-files:
+    driver: local
+
+networks:
+  crm-network:
+    driver: bridge
+    name: crm-network 
